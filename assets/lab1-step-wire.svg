@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-labelledby="tw">
+  <title id="tw">2단계: 불빛 모듈의 핀 4개에서 ESP32 보드의 핀까지 선이 하나씩 그려지며 꽂히고, 단계마다 완료 체크가 되는 모습</title>
+  <style>
+    text { font-family: "Noto Sans KR", sans-serif; font-weight: 900; }
+    /* 8초: 선이 하나씩 그려져 꽂힌다 → 완료 → 처음부터 */
+    .w0 { animation: w0 8s ease-in-out infinite; }
+    @keyframes w0 { 0%, 4% { stroke-dashoffset: 1; opacity: 1; } 14%, 90% { stroke-dashoffset: 0; opacity: 1; } 96% { stroke-dashoffset: 0; opacity: 0; } 100% { stroke-dashoffset: 1; opacity: 0; } }
+    .pop0 { opacity: 0; transform-box: fill-box; transform-origin: center; animation: pop0 8s ease-out infinite; }
+    @keyframes pop0 { 0%, 13% { opacity: 0; transform: scale(0.3); } 16% { opacity: 1; transform: scale(1.5); } 22%, 100% { opacity: 0; transform: scale(1.8); } }
+    .dot0 { animation: dot0 8s step-end infinite; }
+    @keyframes dot0 { 0% { opacity: 0; } 14% { opacity: 1; } 94% { opacity: 0; } }
+    .w1 { animation: w1 8s ease-in-out infinite; }
+    @keyframes w1 { 0%, 18% { stroke-dashoffset: 1; opacity: 1; } 28%, 90% { stroke-dashoffset: 0; opacity: 1; } 96% { stroke-dashoffset: 0; opacity: 0; } 100% { stroke-dashoffset: 1; opacity: 0; } }
+    .pop1 { opacity: 0; transform-box: fill-box; transform-origin: center; animation: pop1 8s ease-out infinite; }
+    @keyframes pop1 { 0%, 27% { opacity: 0; transform: scale(0.3); } 30% { opacity: 1; transform: scale(1.5); } 36%, 100% { opacity: 0; transform: scale(1.8); } }
+    .dot1 { animation: dot1 8s step-end infinite; }
+    @keyframes dot1 { 0% { opacity: 0; } 28% { opacity: 1; } 94% { opacity: 0; } }
+    .w2 { animation: w2 8s ease-in-out infinite; }
+    @keyframes w2 { 0%, 32% { stroke-dashoffset: 1; opacity: 1; } 42%, 90% { stroke-dashoffset: 0; opacity: 1; } 96% { stroke-dashoffset: 0; opacity: 0; } 100% { stroke-dashoffset: 1; opacity: 0; } }
+    .pop2 { opacity: 0; transform-box: fill-box; transform-origin: center; animation: pop2 8s ease-out infinite; }
+    @keyframes pop2 { 0%, 41% { opacity: 0; transform: scale(0.3); } 44% { opacity: 1; transform: scale(1.5); } 50%, 100% { opacity: 0; transform: scale(1.8); } }
+    .dot2 { animation: dot2 8s step-end infinite; }
+    @keyframes dot2 { 0% { opacity: 0; } 42% { opacity: 1; } 94% { opacity: 0; } }
+    .w3 { animation: w3 8s ease-in-out infinite; }
+    @keyframes w3 { 0%, 46% { stroke-dashoffset: 1; opacity: 1; } 56%, 90% { stroke-dashoffset: 0; opacity: 1; } 96% { stroke-dashoffset: 0; opacity: 0; } 100% { stroke-dashoffset: 1; opacity: 0; } }
+    .pop3 { opacity: 0; transform-box: fill-box; transform-origin: center; animation: pop3 8s ease-out infinite; }
+    @keyframes pop3 { 0%, 55% { opacity: 0; transform: scale(0.3); } 58% { opacity: 1; transform: scale(1.5); } 64%, 100% { opacity: 0; transform: scale(1.8); } }
+    .dot3 { animation: dot3 8s step-end infinite; }
+    @keyframes dot3 { 0% { opacity: 0; } 56% { opacity: 1; } 94% { opacity: 0; } }
+    .done { animation: done 8s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes done { 0%, 57% { opacity: 0; transform: scale(0.6); } 61%, 90% { opacity: 1; transform: scale(1); } 96%, 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; }
+    }
+  </style>
+  <rect width="320" height="240" fill="#fafaf8"/>
+
+  <!-- 진행 표시: 단계마다 완료 체크 -->
+  <g fill="#e2e1dc"><rect x="20" y="18" width="12" height="12" rx="2"/><rect x="36" y="18" width="12" height="12" rx="2"/><rect x="52" y="18" width="12" height="12" rx="2"/><rect x="68" y="18" width="12" height="12" rx="2"/></g>
+  <rect class="dot0" x="20" y="18" width="12" height="12" rx="2" fill="#22b35b"/><rect class="dot1" x="36" y="18" width="12" height="12" rx="2" fill="#22b35b"/><rect class="dot2" x="52" y="18" width="12" height="12" rx="2" fill="#22b35b"/><rect class="dot3" x="68" y="18" width="12" height="12" rx="2" fill="#22b35b"/>
+  <text x="88" y="29" font-size="11" fill="#5c5c5c">선 연결</text>
+  <g class="done">
+    <rect x="146" y="11" width="64" height="26" rx="13" fill="#22b35b"/>
+    <path d="M158 24 l5 5 l9 -10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="190" y="29" font-size="12" fill="#fff" text-anchor="middle">완료</text>
+  </g>
+  <rect x="218" y="11" width="88" height="26" rx="13" fill="#fff" stroke="#1b2a4a" stroke-width="2"/>
+  <path d="M234 19 a6 6 0 1 1 -5 4 M229 18 v5 h5" fill="none" stroke="#1b2a4a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="270" y="29" font-size="11" fill="#1b2a4a" text-anchor="middle">다시 보기</text>
+
+  <!-- RGB LED 모듈 -->
+  <rect x="20" y="78" width="76" height="72" rx="6" fill="#1b2a4a"/>
+  <text x="58" y="94" font-size="10" fill="#fff" text-anchor="middle">RGB LED</text>
+  <circle cx="58" cy="114" r="15" fill="#e9e8e4"/><circle cx="53" cy="109" r="4" fill="#fff"/>
+  <g font-size="10" fill="#fff"><text x="34" y="143" text-anchor="middle">R</text><text x="50" y="143" text-anchor="middle">G</text><text x="66" y="143" text-anchor="middle">B</text><text x="82" y="143" text-anchor="middle">−</text></g>
+  <g fill="#d9b44a"><rect x="31" y="148" width="6" height="12"/><rect x="47" y="148" width="6" height="12"/><rect x="63" y="148" width="6" height="12"/><rect x="79" y="148" width="6" height="12"/></g>
+
+  <!-- ESP32 보드 -->
+  <rect x="200" y="56" width="104" height="152" rx="6" fill="#22304d"/>
+  <rect x="222" y="68" width="66" height="54" rx="3" fill="#c9ced8"/>
+  <rect x="227" y="73" width="56" height="44" rx="2" fill="none" stroke="#aab1bf" stroke-width="2"/>
+  <text x="255" y="100" font-size="12" fill="#1b2a4a" text-anchor="middle">ESP32</text>
+  <rect x="240" y="208" width="24" height="10" rx="2" fill="#aab1bf"/>
+  <g fill="#4a5878"><rect x="204" y="72" width="8" height="8"/><rect x="204" y="88" width="8" height="8"/><rect x="204" y="104" width="8" height="8"/><rect x="204" y="120" width="8" height="8"/><rect x="292" y="72" width="8" height="8"/><rect x="292" y="88" width="8" height="8"/><rect x="292" y="104" width="8" height="8"/><rect x="292" y="120" width="8" height="8"/><rect x="292" y="136" width="8" height="8"/><rect x="292" y="152" width="8" height="8"/><rect x="292" y="168" width="8" height="8"/><rect x="292" y="184" width="8" height="8"/></g>
+  <g fill="#d9b44a"><rect x="204" y="136" width="8" height="8"/><rect x="204" y="152" width="8" height="8"/><rect x="204" y="168" width="8" height="8"/><rect x="204" y="184" width="8" height="8"/></g>
+  <g font-size="10" fill="#fff"><text x="218" y="192">25</text><text x="218" y="176">26</text><text x="218" y="160">27</text><text x="218" y="144">GND</text></g>
+
+  <!-- 선 4개 -->
+  <g fill="none" stroke-width="5" stroke-linecap="round">
+    <path class="w0" d="M34 160 C34 214, 160 188, 208 188" pathLength="1" stroke-dasharray="1" stroke="#e8412c"/>
+    <path class="w1" d="M50 160 C50 204, 160 172, 208 172" pathLength="1" stroke-dasharray="1" stroke="#22b35b"/>
+    <path class="w2" d="M66 160 C66 194, 160 156, 208 156" pathLength="1" stroke-dasharray="1" stroke="#2f6fe4"/>
+    <path class="w3" d="M82 160 C82 184, 160 140, 208 140" pathLength="1" stroke-dasharray="1" stroke="#171717"/>
+  </g>
+  <circle class="pop0" cx="208" cy="188" r="8" fill="none" stroke="#ffc21a" stroke-width="3"/><circle class="pop1" cx="208" cy="172" r="8" fill="none" stroke="#ffc21a" stroke-width="3"/><circle class="pop2" cx="208" cy="156" r="8" fill="none" stroke="#ffc21a" stroke-width="3"/><circle class="pop3" cx="208" cy="140" r="8" fill="none" stroke="#ffc21a" stroke-width="3"/>
+</svg>

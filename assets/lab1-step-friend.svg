@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-labelledby="tf">
+  <title id="tf">1단계: 블록 로봇 AI 친구의 몸 색, 눈, 머리 장식을 차례로 골라 꾸미고 이름을 넣으면, 친구가 이름을 불러 주는 모습</title>
+  <style>
+    text { font-family: "Noto Sans KR", sans-serif; font-weight: 900; }
+    /* 8초: 몸 색은 2초마다, 눈은 4초마다, 머리 장식은 약 2.7초마다 바뀐다 */
+    .skin { animation: skin 8s step-end infinite; }
+    @keyframes skin { 0% { fill: #3ccf9a; } 25% { fill: #ff8a3d; } 50% { fill: #5b8cff; } 75%, 100% { fill: #ff7aa8; } }
+    .ring1 { animation: ring1 8s step-end infinite; }
+    @keyframes ring1 { 0% { transform: translateX(0); } 25% { transform: translateX(28px); } 50% { transform: translateX(56px); } 75%, 100% { transform: translateX(84px); } }
+    .ring2 { animation: ring2 8s step-end infinite; }
+    @keyframes ring2 { 0% { transform: translateX(0); } 50%, 100% { transform: translateX(38px); } }
+    .ring3 { animation: ring3 8s step-end infinite; }
+    @keyframes ring3 { 0% { transform: translateX(0); } 33.33% { transform: translateX(38px); } 66.66%, 100% { transform: translateX(76px); } }
+    .eyeN { animation: eyeN 8s step-end infinite; }
+    @keyframes eyeN { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    .eyeH { animation: eyeH 8s step-end infinite; }
+    @keyframes eyeH { 0% { opacity: 0; } 50%, 100% { opacity: 1; } }
+    .deco { opacity: 0; animation: deco 8s step-end infinite; }
+    .deco1 { animation-delay: -5.333s; } .deco2 { animation-delay: -2.667s; }
+    @keyframes deco { 0% { opacity: 1; } 33.33%, 100% { opacity: 0; } }
+    .breathe { animation: breathe 2.4s ease-in-out infinite; }
+    @keyframes breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    .armL, .armR { transform-box: fill-box; transform-origin: 50% 10%; animation: armL 2.4s ease-in-out infinite; }
+    .armR { animation-name: armR; }
+    @keyframes armL { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(12deg); } }
+    @keyframes armR { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-12deg); } }
+    .caret { animation: caret 1s step-end infinite; }
+    @keyframes caret { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    .wave { animation: wave 1.2s ease-in-out infinite; }
+    .wave2 { animation-delay: 0.2s; }
+    @keyframes wave { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, .skin, .ring1, .ring2, .ring3, .eyeN, .eyeH, .deco, .breathe, .armL, .armR, .caret, .wave { animation: none !important; }
+      .deco0 { opacity: 1; }
+    }
+  </style>
+  <rect width="320" height="240" fill="#fafaf8"/>
+
+  <!-- 꾸미기 판 -->
+  <rect x="12" y="12" width="140" height="216" rx="8" fill="#fff" stroke="#e2e1dc" stroke-width="2"/>
+  <g font-size="11" fill="#5c5c5c">
+    <text x="24" y="33">몸 색</text><text x="24" y="85">눈</text><text x="24" y="135">머리 장식</text><text x="24" y="189">이름</text>
+  </g>
+  <rect x="24" y="40" width="22" height="22" rx="3" fill="#3ccf9a"/><rect x="52" y="40" width="22" height="22" rx="3" fill="#ff8a3d"/>
+  <rect x="80" y="40" width="22" height="22" rx="3" fill="#5b8cff"/><rect x="108" y="40" width="22" height="22" rx="3" fill="#ff7aa8"/>
+  <rect class="ring1" x="21" y="37" width="28" height="28" rx="5" fill="none" stroke="#1b2a4a" stroke-width="3"/>
+  <!-- 눈 고르기 -->
+  <rect x="24" y="92" width="32" height="22" rx="3" fill="#0f1a33"/>
+  <g fill="#7cf0ff"><rect x="30" y="99" width="7" height="7"/><rect x="43" y="99" width="7" height="7"/></g>
+  <rect x="62" y="92" width="32" height="22" rx="3" fill="#0f1a33"/>
+  <g fill="#7cf0ff"><rect x="67" y="103" width="4" height="4"/><rect x="71" y="99" width="4" height="4"/><rect x="75" y="103" width="4" height="4"/><rect x="80" y="103" width="4" height="4"/><rect x="84" y="99" width="4" height="4"/><rect x="88" y="103" width="4" height="4"/></g>
+  <rect class="ring2" x="21" y="89" width="38" height="28" rx="5" fill="none" stroke="#1b2a4a" stroke-width="3"/>
+  <!-- 머리 장식 고르기 -->
+  <rect x="24" y="142" width="32" height="30" rx="3" fill="#f1f0eb"/><rect x="38" y="152" width="4" height="14" fill="#1b2a4a"/><rect x="32" y="146" width="16" height="9" rx="2" fill="#ff542a"/>
+  <rect x="62" y="142" width="32" height="30" rx="3" fill="#f1f0eb"/><rect x="76" y="156" width="4" height="12" fill="#2f7d4f"/><rect x="68" y="150" width="10" height="7" fill="#22b35b"/><rect x="78" y="146" width="10" height="7" fill="#22b35b"/>
+  <rect x="100" y="142" width="32" height="30" rx="3" fill="#f1f0eb"/><g fill="#ffc21a"><rect x="104" y="158" width="24" height="8"/><rect x="104" y="151" width="6" height="7"/><rect x="113" y="148" width="6" height="10"/><rect x="122" y="151" width="6" height="7"/></g>
+  <rect class="ring3" x="21" y="139" width="38" height="36" rx="5" fill="none" stroke="#1b2a4a" stroke-width="3"/>
+  <!-- 이름 칸 -->
+  <rect x="24" y="196" width="116" height="22" rx="3" fill="#fff" stroke="#1b2a4a" stroke-width="2"/>
+  <text x="32" y="211" font-size="12" fill="#1b2a4a">반짝이</text>
+  <rect class="caret" x="72" y="200" width="2" height="14" fill="#ff542a"/>
+
+  <!-- 말풍선: 목소리로 이름을 불러 준다 -->
+  <rect x="166" y="8" width="146" height="30" rx="15" fill="#1b2a4a"/>
+  <path d="M222 37 l6 10 l6 -10 z" fill="#1b2a4a"/>
+  <g fill="none" stroke="#7cf0ff" stroke-width="2.4" stroke-linecap="round">
+    <path class="wave" d="M181 18 q4 5 0 10"/><path class="wave wave2" d="M186 15 q7 8 0 16"/>
+  </g>
+  <text x="248" y="28" font-size="12" fill="#fff" text-anchor="middle">지우야, 같이 해 보자!</text>
+
+  <!-- AI 친구 -->
+  <g class="breathe">
+    <g class="deco deco0"><rect x="230" y="60" width="4" height="12" fill="#1b2a4a"/><rect x="223" y="50" width="18" height="12" rx="2" fill="#ff542a"/></g>
+    <g class="deco deco1" opacity="0"><rect x="230" y="60" width="4" height="12" fill="#2f7d4f"/><rect x="219" y="54" width="12" height="8" fill="#22b35b"/><rect x="233" y="50" width="12" height="8" fill="#22b35b"/></g>
+    <g class="deco deco2" opacity="0" fill="#ffc21a"><rect x="214" y="62" width="36" height="10"/><rect x="214" y="54" width="8" height="8"/><rect x="228" y="51" width="8" height="11"/><rect x="242" y="54" width="8" height="8"/></g>
+    <rect class="skin" x="200" y="72" width="64" height="58" rx="6" fill="#3ccf9a"/>
+    <rect x="210" y="80" width="44" height="44" rx="3" fill="#0f1a33"/>
+    <g class="eyeN"><g fill="#7cf0ff"><rect x="217" y="92" width="10" height="10"/><rect x="237" y="92" width="10" height="10"/></g><rect x="217" y="92" width="5" height="5" fill="#fff"/><rect x="237" y="92" width="5" height="5" fill="#fff"/></g>
+    <g class="eyeH" opacity="0" fill="#7cf0ff"><rect x="217" y="97" width="5" height="5"/><rect x="222" y="92" width="5" height="5"/><rect x="227" y="97" width="5" height="5"/><rect x="232" y="97" width="5" height="5"/><rect x="237" y="92" width="5" height="5"/><rect x="242" y="97" width="5" height="5"/></g>
+    <g fill="#7cf0ff"><rect x="217" y="107" width="5" height="5"/><rect x="242" y="107" width="5" height="5"/><rect x="222" y="112" width="20" height="5"/></g>
+    <g class="armL"><rect class="skin" x="189" y="136" width="14" height="32" rx="4" fill="#3ccf9a"/><rect x="189" y="136" width="14" height="32" rx="4" fill="#000" fill-opacity="0.12"/></g>
+    <g class="armR"><rect class="skin" x="261" y="136" width="14" height="32" rx="4" fill="#3ccf9a"/><rect x="261" y="136" width="14" height="32" rx="4" fill="#000" fill-opacity="0.12"/></g>
+    <rect class="skin" x="206" y="134" width="52" height="42" rx="4" fill="#3ccf9a"/>
+    <rect x="222" y="142" width="20" height="20" rx="3" fill="#0f1a33"/><rect x="226" y="146" width="12" height="12" fill="#ffc21a"/>
+  </g>
+  <rect x="214" y="176" width="14" height="14" fill="#1b2a4a"/><rect x="236" y="176" width="14" height="14" fill="#1b2a4a"/>
+  <rect x="192" y="200" width="80" height="24" rx="12" fill="#1b2a4a"/>
+  <text x="232" y="216" font-size="12" fill="#fff" text-anchor="middle">반짝이</text>
+</svg>

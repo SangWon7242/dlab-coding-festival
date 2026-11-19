@@ -101,6 +101,24 @@ const svgLoads = [...document.querySelectorAll("[data-svg]")].map(async (box) =>
   } catch { /* file:// 로 열면 img 로 둔다 */ }
 });
 
+/* ---------- 체험 카드: 어디를 눌러도 그 체험의 자세히 페이지로 (키보드는 카드 안 링크로) ---------- */
+document.querySelectorAll(".lab").forEach((card) => {
+  const link = card.querySelector(".lab__link");
+  if (!link) return;
+  card.addEventListener("click", (e) => {
+    if (e.target.closest("a") || window.getSelection().toString()) return;
+    location.href = link.href;
+  });
+});
+
+/* ---------- 체험 그림: 화면 밖에 있으면 움직임을 멈춰 휴대폰을 가볍게 (style.css 의 .is-idle) ---------- */
+if ("IntersectionObserver" in window) {
+  const idle = new IntersectionObserver((entries) => {
+    entries.forEach((e) => e.target.classList.toggle("is-idle", !e.isIntersecting));
+  }, { rootMargin: "120px 0px" });
+  document.querySelectorAll("[data-svg]").forEach((box) => { box.classList.add("is-idle"); idle.observe(box); });
+}
+
 /* ---------- 이니셜 키캡: 이름 이니셜이 바뀌며 찍힌다 ---------- */
 const keycapText = document.getElementById("keycap-text");
 if (keycapText && !reduceMotion) {

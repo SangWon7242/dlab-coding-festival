@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=18">
   <!-- 움직임을 쓸 때만 장면을 겹쳐 두고 스크롤로 넘긴다. GSAP 를 못 불러오면 main.js 가 이 표시를 지워 평범한 세로 페이지로 돌아간다 -->
   <script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("js-motion");</script>
 </head>
@@ -75,7 +75,7 @@
         </div>
       </div>
       <div class="hero__stage" aria-hidden="true">
-        <figure class="shot"><img src="assets/lab1-ai-alarm.svg" alt=""><figcaption>아두이노</figcaption></figure>
+        <figure class="shot"><img src="assets/lab1-color-light.svg" alt=""><figcaption>아두이노</figcaption></figure>
         <figure class="shot"><img src="assets/lab2-lego-ride.svg" alt=""><figcaption>레고</figcaption></figure>
         <figure class="shot"><img src="assets/lab3-ai-monster.svg" alt=""><figcaption>AI 엔트리</figcaption></figure>
       </div>
@@ -112,12 +112,13 @@
 
         <article class="lab lab--1" aria-labelledby="lab1-title">
           <div class="lab__text">
-            <p class="lab__no"><b>01</b> 아두이노 · 피지컬 AI</p>
-            <h3 id="lab1-title" class="lab__title">가족이 넘어지면<br><em>AI가 알려 줘요</em></h3>
-            <p class="lab__name">아두이노와 함께하는 생활 속 문제 해결</p>
-            <p class="lab__age">초4 ~ 중등 추천</p>
+            <p class="lab__no"><b>01</b> 아두이노 칸 · 피지컬 AI</p>
+            <h3 id="lab1-title" class="lab__title">카드를 보여 주면<br><em>보드에 불이 켜져요</em></h3>
+            <p class="lab__name">AI 친구와 색깔 카드 불빛</p>
+            <p class="lab__age">미취학 ~ 초등 고학년</p>
+            <a class="lab__link" href="lab1/">체험 자세히 보기 <span aria-hidden="true">→</span></a>
           </div>
-          <div class="lab__art" data-svg="assets/lab1-ai-alarm.svg"><img src="assets/lab1-ai-alarm.svg" alt="보호자가 매트에 누우면 카메라 AI가 알아채고 아두이노 보드의 경고등과 부저가 울리는 모습"></div>
+          <div class="lab__art" data-svg="assets/lab1-color-light.svg"><img src="assets/lab1-color-light.svg" alt="색깔 카드를 카메라에 보여 주면 블록 로봇 AI 친구가 색을 알아보고, 내가 만든 코드대로 ESP32 보드에 연결된 불빛이 카드와 같은 색으로 켜지는 모습. 빨강, 노랑, 초록, 파랑 순서로 바뀐다"></div>
         </article>
 
         <article class="lab lab--2" aria-labelledby="lab2-title">
@@ -318,6 +319,7 @@
           <h2 class="foot__label">바로가기</h2>
           <ul>
             <li><a href="#labs">세 가지 체험</a></li>
+            <li><a href="lab1/">AI 친구 체험 자세히</a></li>
             <li><a href="#pair">짝꿍 코딩</a></li>
             <li><a href="#gift">키캡 선물</a></li>
             <li><a href="#faq">자주 묻는 질문</a></li>
@@ -355,6 +357,6 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="main.js?v=17"></script>
+  <script src="main.js?v=19"></script>
 </body>
 </html>
