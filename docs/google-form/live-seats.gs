@@ -24,6 +24,11 @@
  *  · 취소가 생기면 폼 [응답] 탭에서 그 응답을 삭제한다 → 1분 안에 홈페이지와 폼 선택지에 자리가 다시 열린다.
  *    (홈페이지가 숫자를 읽어 갈 때마다 다시 세기 때문. 아무도 홈페이지를 보지 않을 때는 5분마다 다시 센다)
  *  · 바로 반영하려면 refreshSeats 를 한 번 [실행].
+ *  · 카카오톡·전화로 받은 예약, 함께 오는 동생은 응답 시트의 '폼 밖 예약' 탭에 한 줄씩 적는다.
+ *    '회차와 체험' 칸은 "1회 레고, 2회 AI 몬스터" 처럼 쓴다. 고치면 1분 안에 반영되고, 다시 배포할 필요가 없다.
+ *    (탭이 없으면 setupOutsideSheet 를 한 번 [실행]하면 만들어진다)
+ *  · 관리자 예약표(홈페이지 /admin/): [프로젝트 설정] → [스크립트 속성]에 ADMIN_PW 를 넣어 두면 그 비밀번호로 열린다.
+ *    이름은 비밀번호가 맞을 때만 이 스크립트가 보내 준다. 연락처는 보내지 않는다. 틀리면 10분에 5번까지만 받는다.
  *
  * 이 파일을 고쳐 붙여 넣은 뒤에는 [배포] → [배포 관리] → 연필 → 버전 '새 버전' → [배포] 를 해야
  * 홈페이지 주소에 반영된다. (주소는 그대로)
@@ -38,6 +43,10 @@ const ROUNDS = [
   { no: 4, time: '12:15' },
 ];
 const LABS = ['아두이노', '레고 놀이기구', 'AI 몬스터'];
+
+// 폼 밖(카카오톡·전화·동반 동생) 예약을 적는 응답 시트 탭. 이름은 이 파일이 아니라 시트에만 둔다
+const OUTSIDE_SHEET = '폼 밖 예약';
+const OUTSIDE_HEAD = ['아이 이름', '학년·나이', '보호자', '구분', '메모', '회차와 체험'];
 // 옛 표 모양 문항의 열 이름에서 체험을 알아보는 낱말
 const LAB_WORDS = [['아두이노'], ['레고'], ['몬스터', '엔트리', 'AI']];
 
@@ -141,9 +150,96 @@ function doGet(e) {
   return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
 }
 
+/* ---------- 관리자 예약표 (홈페이지 /admin/ 이 비밀번호와 함께 POST 로 부른다) ---------- */
+function doPost(e) {
+  let body = {};
+  try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { /* 빈 요청 */ }
+  return ContentService.createTextOutput(JSON.stringify(adminData_(String(body.pw || ''))))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function adminData_(pw) {
+  const real = PropertiesService.getScriptProperties().getProperty('ADMIN_PW');
+  if (!real) return { ok: false, error: 'not-set' };
+  const cache = CacheService.getScriptCache();
+  const fails = Number(cache.get('adminFails') || 0);
+  if (fails >= 5) return { ok: false, error: 'locked' };
+  if (pw !== real) { cache.put('adminFails', String(fails + 1), 600); return { ok: false, error: 'wrong' }; }
+
+  const form = FormApp.getActiveForm();
+  const pick = findPickItem_(form);
+  const kids = roster_(form, pick);
+  const cells = ROUNDS.map(() => LABS.map(() => []));
+  kids.forEach(kid => kid.picks.forEach(k => {
+    const other = kid.picks.filter(o => o !== k).map(o => `${o.round + 1}회 ${LABS[o.lab].split(' ')[0]}`);
+    cells[k.round][k.lab].push({ name: kid.name, grade: kid.grade, parent: kid.parent, src: kid.src, memo: kid.memo, wait: kid.wait, other });
+  }));
+  return { ok: true, cap: CAP, labs: LABS, rounds: ROUNDS, cells, kids: kids.filter(k => k.picks.length).length, updated: new Date().toISOString() };
+}
+
+// 폼 응답 + '폼 밖 예약' 탭 → 아이 한 명씩 (연락처는 넣지 않는다)
+function roster_(form, pick) {
+  const kids = [];
+  form.getResponses().forEach(r => {
+    const ir = pick ? r.getResponseForItem(pick) : null;
+    const picks = ir ? (ir.getResponse() || []).map(keyOf_).filter(Boolean) : [];
+    const by = {};
+    r.getItemResponses().forEach(x => { by[x.getItem().getTitle()] = x.getResponse(); });
+    const f = (start) => { const t = Object.keys(by).find(k => k.indexOf(start) === 0); return t ? String(by[t]).trim() : ''; };
+    const rel = f('아이와의 관계');
+    kids.push({
+      name: f('아이 이름'), grade: f('학년'), parent: f('보호자 성함') + (rel ? `(${rel})` : ''),
+      src: '구글폼', memo: withMemo_(f('함께 참여하는')), wait: f('고른 회차가 마감되면').indexOf('대기') !== -1, picks,
+    });
+  });
+  outsideRows_(form).forEach(o => kids.push(o));
+  return kids;
+}
+function withMemo_(text) {
+  return !text || /^(없|아니|x$|-$)/i.test(text) ? '' : `함께: ${text}`;
+}
+
+// '폼 밖 예약' 탭 읽기. 탭이 없거나 시트를 못 열면 빈 목록
+function outsideRows_(form) {
+  const sh = outsideSheet_(form, false);
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, OUTSIDE_HEAD.length).getDisplayValues()
+    .filter(row => row[0] || row[5])
+    .map(row => ({ name: row[0].trim(), grade: row[1].trim(), parent: row[2].trim(), src: row[3].trim() || '폼 밖', memo: row[4].trim(), wait: false, picks: parsePicks_(row[5]) }));
+}
+function outsideSheet_(form, create) {
+  try {
+    const ss = SpreadsheetApp.openById(form.getDestinationId());
+    let sh = ss.getSheetByName(OUTSIDE_SHEET);
+    if (!sh && create) {
+      sh = ss.insertSheet(OUTSIDE_SHEET);
+      sh.getRange(1, 1, 1, OUTSIDE_HEAD.length).setValues([OUTSIDE_HEAD]).setFontWeight('bold');
+      sh.setFrozenRows(1);
+    }
+    return sh;
+  } catch (err) {
+    Logger.log('응답 시트를 열지 못했어요: ' + err);
+    return null;
+  }
+}
+// 처음 한 번: '폼 밖 예약' 탭 만들기 (시트 권한 허용 창이 뜨면 허용)
+function setupOutsideSheet() {
+  const sh = outsideSheet_(FormApp.getActiveForm(), true);
+  Logger.log(sh ? `'${OUTSIDE_SHEET}' 탭 준비 완료. 지금 ${Math.max(0, sh.getLastRow() - 1)}줄` : '응답 시트를 열지 못했어요');
+}
+// "1회 레고, 2회 AI 몬스터" → [{round:0, lab:1}, {round:1, lab:2}]
+function parsePicks_(text) {
+  return String(text || '').split(/[,\n\/·]+/).map(t => t.trim()).filter(Boolean).map(t => {
+    const m = /(\d)\s*회/.exec(t);
+    const lab = labOf_(t.replace(/\d\s*회/, ''));
+    return m && lab !== -1 ? { round: Number(m[1]) - 1, lab } : null;
+  }).filter(k => k && k.round >= 0 && k.round < ROUNDS.length);
+}
+
 /* ---------- 도우미 ---------- */
 function countSeats_(form, pick) {
   const counts = JSON.parse(PropertiesService.getScriptProperties().getProperty('base') || 'null') || emptyCounts_();
+  outsideRows_(form).forEach(o => o.picks.forEach(k => counts[k.round][k.lab]++));
   form.getResponses().forEach(r => {
     const ir = r.getResponseForItem(pick);
     if (!ir) return;

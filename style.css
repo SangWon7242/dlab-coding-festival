@@ -650,6 +650,8 @@ html:not(.js-motion) .shot:nth-child(3) { z-index: 1; transform: translate(16%, 
 .foot__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 24px; font-size: 13px; }
 .foot__bottom p { margin: 0; }
 .foot__copy { color: #6f6f6f; }
+.foot__admin { margin-left: 10px; color: #6f6f6f; text-decoration: underline; text-underline-offset: 3px; }
+.foot__admin:hover { color: #fff; }
 .foot__id { display: grid; gap: 18px; }
 .foot .social { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .social a {

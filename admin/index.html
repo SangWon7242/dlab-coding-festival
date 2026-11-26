@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>관리자 예약표 · 디랩 메이커 데이</title>
+  <link rel="icon" href="../favicon.svg?v=3" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+  <!--
+    이 파일에는 이름이 없다. 비밀번호가 맞으면 구글 앱스 스크립트(docs/google-form/live-seats.gs 의 doPost)가
+    폼 응답과 '폼 밖 예약' 탭에서 이름을 읽어 보내 준다. 비밀번호는 스크립트 속성 ADMIN_PW 에만 있다.
+  -->
+  <style>
+    :root { --ink: #171717; --muted: #5c5c5c; --line: #e2e0da; --orange: #ff542a; --bg: #f4f3ef; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: "Noto Sans KR", -apple-system, sans-serif; word-break: keep-all; -webkit-font-smoothing: antialiased; }
+    em { font-style: normal; color: var(--orange); }
+    button { font: inherit; cursor: pointer; }
+
+    /* 잠금 화면 */
+    .gate { min-height: 100svh; display: grid; place-items: center; padding: 24px 16px; background: var(--ink); color: #fff; }
+    .gate form { width: min(360px, 100%); display: grid; gap: 14px; }
+    .gate img { height: 34px; width: auto; justify-self: start; }
+    .gate h1 { font-size: 28px; font-weight: 900; letter-spacing: -.03em; margin-top: 10px; }
+    .gate label { font-size: 15px; font-weight: 700; color: #cfcfcf; }
+    .gate input { height: 56px; padding: 0 16px; border: 2px solid #505050; background: #242424; color: #fff; font: inherit; font-size: 24px; font-weight: 900; letter-spacing: .3em; }
+    .gate input:focus { outline: none; border-color: var(--orange); }
+    .gate button { height: 56px; border: 0; background: var(--orange); color: #fff; font-size: 18px; font-weight: 900; }
+    .gate button[disabled] { opacity: .6; cursor: wait; }
+    .gate .msg { min-height: 22px; font-size: 15px; font-weight: 700; color: var(--orange); }
+    .gate a { color: #9a9a9a; font-size: 14px; }
+
+    /* 예약표 */
+    .board { display: none; padding: 28px clamp(16px, 3vw, 40px) 40px; }
+    .on .gate { display: none; }
+    .on .board { display: block; }
+    header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 24px; margin-bottom: 18px; }
+    h2 { font-size: clamp(24px, 3vw, 34px); font-weight: 900; letter-spacing: -.03em; }
+    .sum { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sum span { padding: 7px 12px; background: #fff; border: 2px solid var(--ink); font-size: 15px; font-weight: 700; }
+    .sum b { color: var(--orange); font-weight: 900; }
+    .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 14px; color: var(--muted); }
+    .tools button { padding: 7px 14px; border: 2px solid var(--ink); background: #fff; font-size: 14px; font-weight: 700; }
+    .tools .stamp { margin-right: auto; font-weight: 700; }
+
+    .grid { display: grid; grid-template-columns: 110px repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .col { background: var(--ink); color: #fff; padding: 12px 14px; font-size: 19px; font-weight: 900; }
+    .col:first-child { background: transparent; }
+    .rh { background: var(--ink); color: #fff; padding: 14px; }
+    .rh b { display: block; font-size: 28px; font-weight: 900; color: var(--orange); line-height: 1; }
+    .rh span { display: block; margin-top: 6px; font-size: 14px; font-weight: 700; }
+    .rh small { display: block; margin-top: 8px; font-size: 13px; color: #9a9a9a; }
+    .cell { background: #fff; border: 2px solid var(--line); padding: 10px; }
+    .cell.full { border-color: var(--orange); }
+    .cell .lab { display: none; font-size: 13px; font-weight: 900; color: var(--orange); margin-bottom: 4px; }
+    .cnt { display: flex; align-items: baseline; gap: 4px; margin-bottom: 8px; font-size: 14px; color: var(--muted); }
+    .cnt b { font-size: 22px; font-weight: 900; color: var(--ink); }
+    .cnt span { margin-left: auto; padding: 2px 9px; font-size: 12.5px; font-weight: 900; background: #ecebe6; color: var(--muted); }
+    .full .cnt span { background: var(--orange); color: #fff; }
+    .seats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .seat { min-height: 76px; padding: 8px 10px; border: 2px solid var(--ink); display: flex; flex-direction: column; gap: 2px; }
+    .seat.s-kakao { border-color: var(--orange); background: #fff4f0; }
+    .seat.s-direct { border-color: #2f5fb4; background: #eef3fc; }
+    .seat.s-sib { border-color: #2f7d4f; background: #f1f8f3; }
+    .seat.s-etc { border-color: #9a9a9a; }
+    .seat.empty { border: 2px dashed #d3d1ca; color: #b5b3ac; font-size: 13px; font-weight: 700; align-items: center; justify-content: center; }
+    .who b { font-size: 18px; font-weight: 900; letter-spacing: -.02em; }
+    .who i { font-style: normal; margin-left: 4px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+    .meta { font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .nxt { font-size: 12px; font-weight: 700; }
+    .tags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: auto; padding-top: 3px; }
+    .tag { padding: 0 6px; font-size: 11px; font-weight: 900; color: #fff; background: var(--ink); }
+    .tag.t-kakao { background: var(--orange); } .tag.t-direct { background: #2f5fb4; } .tag.t-sib { background: #2f7d4f; } .tag.t-wait { background: #8a6d00; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 14px; font-size: 13px; color: var(--muted); }
+    .legend i { display: inline-block; width: 13px; height: 13px; margin-right: 5px; vertical-align: -2px; border: 2px solid var(--ink); }
+    .legend .k { border-color: var(--orange); background: #fff4f0; } .legend .d { border-color: #2f5fb4; background: #eef3fc; } .legend .s { border-color: #2f7d4f; background: #f1f8f3; }
+    .note { margin-top: 10px; font-size: 13px; color: var(--muted); }
+
+    /* 휴대폰: 회차마다 세로로 */
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr; }
+      .col { display: none; }
+      .rh { display: flex; align-items: baseline; gap: 10px; margin-top: 10px; }
+      .rh span, .rh small { margin-top: 0; }
+      .cell .lab { display: block; }
+    }
+    @media print {
+      @page { size: A4 landscape; margin: 8mm; }
+      body { background: #fff; } .tools { display: none; } .board { padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <section class="gate">
+    <form id="gate" autocomplete="off">
+      <img src="../assets/dlab-logo.png" alt="D.LAB AI 디랩AI" width="808" height="329">
+      <h1>메이커 데이 <em>관리자</em></h1>
+      <label for="pw">관리자 비밀번호</label>
+      <input id="pw" type="password" inputmode="numeric" autocomplete="current-password" required>
+      <button type="submit">들어가기</button>
+      <p class="msg" id="msg" role="alert"></p>
+      <a href="../">← 홈페이지로</a>
+    </form>
+  </section>
+
+  <section class="board" aria-labelledby="board-title">
+    <header>
+      <h2 id="board-title">메이커 데이 <em>회차별 예약표</em> · 11/28(토)</h2>
+      <div class="sum" id="sum"></div>
+    </header>
+    <div class="tools">
+      <span class="stamp" id="stamp"></span>
+      <button type="button" id="reload">새로 고침</button>
+      <button type="button" onclick="print()">인쇄</button>
+      <button type="button" id="logout">나가기</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="legend">
+      <span><i></i>구글폼 예약</span><span><i class="k"></i>카카오톡 예약</span><span><i class="d"></i>학원에서 직접 등록</span><span><i class="s"></i>함께 오는 동생</span>
+      <span>'+ 2회 레고' = 그 아이의 다른 체험</span><span>'마감 시 대기' = 폼에서 대기 접수를 고른 가족</span>
+    </div>
+    <p class="note">카카오톡·전화 예약과 동생은 응답 시트의 '폼 밖 예약' 탭에서 고치면 1분 안에 여기와 홈페이지에 반영돼요. 연락처는 응답 시트에서 확인하세요.</p>
+  </section>
+
+  <script>
+    // 남은 자리와 같은 구글 앱스 스크립트 웹 앱 주소 (main.js 의 FESTIVAL.seatsUrl)
+    const API = "https://script.google.com/macros/s/AKfycbyd-6LV4rzxUa7s4cTIAG4Y_QFMYWjBzfGutfIcH9s3VbKFaK9ykUcHUH6KI0WZN1pO/exec";
+    const TIMES = { 1: "10:00 ~ 10:35", 2: "10:45 ~ 11:20", 3: "11:30 ~ 12:05", 4: "12:15 ~ 12:50" };
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const kind = (src) => /카톡|카카오/.test(src) ? "kakao" : /직접/.test(src) ? "direct" : /동생|형제|동반/.test(src) ? "sib" : src === "구글폼" ? "form" : "etc";
+    let pw = "";
+    let timer = null;
+    try { pw = sessionStorage.getItem("admin-pw") || ""; } catch { /* 저장 안 됨 */ }
+
+    async function load() {
+      const res = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ pw }) });
+      return res.json();
+    }
+
+    function seat(k) {
+      const t = kind(k.src);
+      let tags = "";
+      if (t !== "form") tags += `<span class="tag t-${t}">${esc(k.src)}</span>`;
+      if (k.memo) tags += `<span class="tag">${esc(k.memo)}</span>`;
+      if (k.wait) tags += `<span class="tag t-wait">마감 시 대기</span>`;
+      return `<div class="seat s-${t}"><div class="who"><b>${esc(k.name || "이름 없음")}</b><i>${esc(k.grade)}</i></div>` +
+        `<div class="meta">${k.parent ? esc(k.parent) + "<br>" : ""}<span class="nxt">${k.other.length ? "+ " + esc(k.other.join(", ")) : "이 체험만"}</span></div>` +
+        `<div class="tags">${tags}</div></div>`;
+    }
+
+    function paint(d) {
+      const cap = d.cap;
+      let used = 0, full = 0;
+      let html = `<div class="col"></div>` + d.labs.map((l) => `<div class="col">${esc(l)}</div>`).join("");
+      d.rounds.forEach((r, i) => {
+        const n = d.cells[i].reduce((s, c) => s + c.length, 0);
+        html += `<div class="rh"><b>${r.no}회</b><span>${TIMES[r.no] || r.time}</span><small>${n}명</small></div>`;
+        d.cells[i].forEach((kids, j) => {
+          used += kids.length;
+          if (kids.length >= cap) full++;
+          const badge = kids.length >= cap ? "마감" : `${cap - kids.length}자리 남음`;
+          html += `<div class="cell${kids.length >= cap ? " full" : ""}"><p class="lab">${esc(d.labs[j])}</p>` +
+            `<div class="cnt"><b>${kids.length}</b>/${cap}<span>${badge}</span></div>` +
+            `<div class="seats">${kids.map(seat).join("")}${'<div class="seat empty">빈자리</div>'.repeat(Math.max(0, cap - kids.length))}</div></div>`;
+        });
+      });
+      $("grid").innerHTML = html;
+      const total = cap * d.rounds.length * d.labs.length;
+      $("sum").innerHTML = `<span>아이 <b>${d.kids}</b>명</span><span>사용 <b>${used}</b> / ${total}칸</span><span>남은 자리 <b>${total - used}</b></span><span>마감 <b>${full}</b>칸</span>`;
+      $("stamp").textContent = new Date(d.updated).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" }) + " 기준 · 1분마다 새로 읽어요";
+    }
+
+    const ERR = { wrong: "비밀번호가 맞지 않아요.", locked: "여러 번 틀려서 10분 동안 잠겼어요. 잠시 뒤에 다시 해 주세요.", "not-set": "스크립트 속성에 ADMIN_PW 가 아직 없어요." };
+
+    async function enter() {
+      const btn = $("gate").querySelector("button");
+      btn.disabled = true;
+      $("msg").textContent = "불러오는 중…";
+      try {
+        const d = await load();
+        if (!d.ok) throw new Error(ERR[d.error] || "불러오지 못했어요.");
+        try { sessionStorage.setItem("admin-pw", pw); } catch { /* 저장 안 됨 */ }
+        $("msg").textContent = "";
+        document.body.classList.add("on");
+        paint(d);
+        clearInterval(timer);
+        timer = setInterval(refresh, 60000);
+      } catch (e) {
+        $("msg").textContent = e.message === "Failed to fetch" ? "서버에 연결하지 못했어요. 다시 해 주세요." : e.message;
+        logout(false);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+    async function refresh() {
+      if (document.hidden) return;
+      try { const d = await load(); if (d.ok) paint(d); else logout(true); } catch { /* 다음 번에 다시 */ }
+    }
+    function logout(clearMsg) {
+      pw = "";
+      try { sessionStorage.removeItem("admin-pw"); } catch { /* 저장 안 됨 */ }
+      clearInterval(timer);
+      document.body.classList.remove("on");
+      $("grid").innerHTML = "";
+      if (clearMsg) $("msg").textContent = "";
+      $("pw").value = "";
+    }
+
+    $("gate").addEventListener("submit", (e) => { e.preventDefault(); pw = $("pw").value.trim(); enter(); });
+    $("reload").addEventListener("click", refresh);
+    $("logout").addEventListener("click", () => logout(true));
+    if (pw) enter();
+  </script>
+</body>
+</html>
