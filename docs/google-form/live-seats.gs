@@ -180,16 +180,15 @@ function adminData_(pw) {
 // 폼 응답 + '폼 밖 예약' 탭 → 아이 한 명씩 (연락처는 넣지 않는다)
 function roster_(form, pick) {
   const kids = [];
-  form.getResponses().forEach(r => {
+  latestResponses_(form).forEach(({ r, dup }) => {
     const ir = pick ? r.getResponseForItem(pick) : null;
     const picks = ir ? (ir.getResponse() || []).map(keyOf_).filter(Boolean) : [];
-    const by = {};
-    r.getItemResponses().forEach(x => { by[x.getItem().getTitle()] = x.getResponse(); });
-    const f = (start) => { const t = Object.keys(by).find(k => k.indexOf(start) === 0); return t ? String(by[t]).trim() : ''; };
+    const f = fieldOf_(r);
     const rel = f('아이와의 관계');
+    const memo = [dup ? `폼 ${dup + 1}번 제출 · 마지막 신청만 반영` : '', withMemo_(f('함께 참여하는'))].filter(Boolean).join(' · ');
     kids.push({
       name: f('아이 이름'), grade: f('학년'), parent: f('보호자 성함') + (rel ? `(${rel})` : ''),
-      src: '구글폼', memo: withMemo_(f('함께 참여하는')), wait: f('고른 회차가 마감되면').indexOf('대기') !== -1, picks,
+      src: '구글폼', memo, wait: f('고른 회차가 마감되면').indexOf('대기') !== -1, picks,
     });
   });
   outsideRows_(form).forEach(o => kids.push(o));
@@ -237,10 +236,33 @@ function parsePicks_(text) {
 }
 
 /* ---------- 도우미 ---------- */
+// 같은 아이(아이 이름 + 보호자 성함)가 폼을 여러 번 내면 마지막 응답만 센다. 앞의 응답은 폼에 그대로 남는다.
+// 돌려주는 값: [{ r: 응답, dup: 앞서 낸 응답 수 }]
+function latestResponses_(form) {
+  const last = {};
+  const list = form.getResponses().map(r => {
+    const f = fieldOf_(r);
+    const key = (f('아이 이름') + '|' + f('보호자 성함')).replace(/\s+/g, '');
+    return { r, key: key === '|' ? '' : key, t: r.getTimestamp().getTime() };
+  });
+  const seen = {};
+  list.forEach(x => {
+    if (!x.key) return;
+    seen[x.key] = (seen[x.key] || 0) + 1;
+    if (!last[x.key] || x.t >= last[x.key].t) last[x.key] = x;
+  });
+  return list.filter(x => !x.key || last[x.key] === x).map(x => ({ r: x.r, dup: x.key ? seen[x.key] - 1 : 0 }));
+}
+// 응답에서 제목이 start 로 시작하는 문항의 답
+function fieldOf_(r) {
+  const by = {};
+  r.getItemResponses().forEach(x => { by[x.getItem().getTitle()] = x.getResponse(); });
+  return start => { const t = Object.keys(by).find(k => k.indexOf(start) === 0); return t ? String(by[t]).trim() : ''; };
+}
 function countSeats_(form, pick) {
   const counts = JSON.parse(PropertiesService.getScriptProperties().getProperty('base') || 'null') || emptyCounts_();
   outsideRows_(form).forEach(o => o.picks.forEach(k => counts[k.round][k.lab]++));
-  form.getResponses().forEach(r => {
+  latestResponses_(form).forEach(({ r }) => {
     const ir = r.getResponseForItem(pick);
     if (!ir) return;
     (ir.getResponse() || []).forEach(label => {
