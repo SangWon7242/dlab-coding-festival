@@ -99,7 +99,7 @@
       <img src="../assets/dlab-logo.png" alt="D.LAB AI 디랩AI" width="808" height="329">
       <h1>메이커 데이 <em>관리자</em></h1>
       <label for="pw">관리자 비밀번호</label>
-      <input id="pw" type="password" inputmode="numeric" autocomplete="current-password" required>
+      <input id="pw" type="password" inputmode="numeric" autocomplete="off" required>
       <button type="submit">들어가기</button>
       <p class="msg" id="msg" role="alert"></p>
       <a href="../">← 홈페이지로</a>
@@ -134,7 +134,8 @@
     const kind = (src) => /카톡|카카오/.test(src) ? "kakao" : /직접/.test(src) ? "direct" : /동생|형제|동반/.test(src) ? "sib" : src === "구글폼" ? "form" : "etc";
     let pw = "";
     let timer = null;
-    try { pw = sessionStorage.getItem("admin-pw") || ""; } catch { /* 저장 안 됨 */ }
+    // 비밀번호는 저장하지 않는다. 예전 버전이 남긴 값도 지운다
+    try { sessionStorage.removeItem("admin-pw"); } catch { /* 저장 안 됨 */ }
 
     async function load() {
       const ctl = new AbortController();
@@ -191,8 +192,8 @@
       try {
         const d = await load();
         if (!d.ok) throw new Error(ERR[d.error] || "불러오지 못했어요.");
-        try { sessionStorage.setItem("admin-pw", pw); } catch { /* 저장 안 됨 */ }
         $("msg").textContent = "";
+        $("pw").value = "";
         document.body.classList.add("on");
         paint(d);
         clearInterval(timer);
@@ -210,7 +211,6 @@
     }
     function logout(clearMsg) {
       pw = "";
-      try { sessionStorage.removeItem("admin-pw"); } catch { /* 저장 안 됨 */ }
       clearInterval(timer);
       document.body.classList.remove("on");
       $("grid").innerHTML = "";
@@ -221,7 +221,9 @@
     $("gate").addEventListener("submit", (e) => { e.preventDefault(); pw = $("pw").value.trim(); enter(); });
     $("reload").addEventListener("click", refresh);
     $("logout").addEventListener("click", () => logout(true));
-    if (pw) enter();
+    // 다른 페이지로 갔다가 뒤로 가기로 돌아오면 (브라우저가 화면을 그대로 되살려도) 다시 비밀번호를 묻는다
+    window.addEventListener("pagehide", () => logout(true));
+    window.addEventListener("pageshow", (e) => { if (e.persisted) logout(true); });
   </script>
 </body>
 </html>
