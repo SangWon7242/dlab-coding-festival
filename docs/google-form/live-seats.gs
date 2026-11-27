@@ -180,10 +180,8 @@ function adminData_(pw) {
 // 폼 응답 + '폼 밖 예약' 탭 → 아이 한 명씩 (연락처는 넣지 않는다)
 function roster_(form, pick) {
   const kids = [];
-  latestResponses_(form).forEach(({ r, dup }) => {
-    const ir = pick ? r.getResponseForItem(pick) : null;
-    const picks = ir ? (ir.getResponse() || []).map(keyOf_).filter(Boolean) : [];
-    const f = fieldOf_(r);
+  latestResponses_(form, pick).forEach(({ f, labels, dup }) => {
+    const picks = labels.map(keyOf_).filter(Boolean);
     const rel = f('아이와의 관계');
     const memo = [dup ? `폼 ${dup + 1}번 제출 · 마지막 신청만 반영` : '', withMemo_(f('함께 참여하는'))].filter(Boolean).join(' · ');
     kids.push({
@@ -236,24 +234,64 @@ function parsePicks_(text) {
 }
 
 /* ---------- 도우미 ---------- */
-// 같은 아이(아이 이름 + 보호자 성함)가 폼을 여러 번 내면 마지막 응답만 센다. 앞의 응답은 폼에 그대로 남는다.
-// 돌려주는 값: [{ r: 응답, dup: 앞서 낸 응답 수 }]
-function latestResponses_(form) {
-  const last = {};
-  const list = form.getResponses().map(r => {
-    const f = fieldOf_(r);
-    const key = (f('아이 이름') + '|' + f('보호자 성함')).replace(/\s+/g, '');
-    return { r, key: key === '|' ? '' : key, t: r.getTimestamp().getTime() };
+// 폼 응답 목록: [{ t: 낸 시각(ms), f: 제목 앞부분 → 답, labels: 고른 선택지 글자 }]
+// 답은 응답 시트에서 한 번에 읽는다 (폼에서 문항별로 하나씩 읽으면 10초 넘게 걸린다). 시트를 못 열면 폼에서 읽는다.
+// 폼에서 지운 응답은 시트에 줄이 남아 있으므로, 폼에 남아 있는 응답의 제출 시각과 맞는 줄만 쓴다.
+function responses_(form, pick) {
+  const sh = responseSheet_(form);
+  if (sh) {
+    const last = sh.getLastRow();
+    if (last < 2) return [];
+    const values = sh.getRange(1, 1, last, sh.getLastColumn()).getValues();
+    const head = values[0].map(h => String(h).trim());
+    const colCache = {};
+    const col = start => (start in colCache) ? colCache[start] : (colCache[start] = head.findIndex(h => h.indexOf(start) === 0));
+    const pc = col(PICK_TITLE.split(' (')[0]);
+    const tc = col('타임스탬프');
+    const live = {};
+    form.getResponses().forEach(r => { live[Math.floor(r.getTimestamp().getTime() / 1000)] = true; });
+    const alive = row => {
+      if (tc === -1 || !(row[tc] instanceof Date)) return true;
+      const sec = Math.floor(row[tc].getTime() / 1000);
+      return live[sec] || live[sec - 1] || live[sec + 1];
+    };
+    return values.slice(1).filter(row => row.some(v => v !== '' && v !== null) && alive(row)).map((row, n) => ({
+      t: tc !== -1 && row[tc] instanceof Date ? row[tc].getTime() : n,
+      f: start => { const i = col(start); return i === -1 ? '' : String(row[i]).trim(); },
+      labels: pc === -1 ? [] : String(row[pc] || '').split(/,\s*(?=\d회 )/).map(x => x.trim()).filter(Boolean),
+    }));
+  }
+  return form.getResponses().map(r => {
+    const ir = pick ? r.getResponseForItem(pick) : null;
+    return { t: r.getTimestamp().getTime(), f: fieldOf_(r), labels: ir ? (ir.getResponse() || []) : [] };
   });
-  const seen = {};
+}
+// 폼과 이어진 응답 탭. 못 찾으면 null
+function responseSheet_(form) {
+  try {
+    const ss = SpreadsheetApp.openById(form.getDestinationId());
+    return ss.getSheets().find(sh => sh.getFormUrl()) || null;
+  } catch (err) {
+    Logger.log('응답 시트를 열지 못했어요: ' + err);
+    return null;
+  }
+}
+// 같은 아이(아이 이름 + 보호자 성함)가 폼을 여러 번 내면 마지막 응답만 센다. 앞의 응답은 그대로 남는다.
+// 돌려주는 값: responses_ 의 항목 + dup(앞서 낸 응답 수)
+function latestResponses_(form, pick) {
+  const list = responses_(form, pick).map(x => {
+    const key = (x.f('아이 이름') + '|' + x.f('보호자 성함')).replace(/\s+/g, '');
+    return Object.assign(x, { key: key === '|' ? '' : key });
+  });
+  const last = {}, seen = {};
   list.forEach(x => {
     if (!x.key) return;
     seen[x.key] = (seen[x.key] || 0) + 1;
     if (!last[x.key] || x.t >= last[x.key].t) last[x.key] = x;
   });
-  return list.filter(x => !x.key || last[x.key] === x).map(x => ({ r: x.r, dup: x.key ? seen[x.key] - 1 : 0 }));
+  return list.filter(x => !x.key || last[x.key] === x).map(x => Object.assign(x, { dup: x.key ? seen[x.key] - 1 : 0 }));
 }
-// 응답에서 제목이 start 로 시작하는 문항의 답
+// 응답에서 제목이 start 로 시작하는 문항의 답 (폼에서 읽을 때만 쓴다)
 function fieldOf_(r) {
   const by = {};
   r.getItemResponses().forEach(x => { by[x.getItem().getTitle()] = x.getResponse(); });
@@ -262,10 +300,8 @@ function fieldOf_(r) {
 function countSeats_(form, pick) {
   const counts = JSON.parse(PropertiesService.getScriptProperties().getProperty('base') || 'null') || emptyCounts_();
   outsideRows_(form).forEach(o => o.picks.forEach(k => counts[k.round][k.lab]++));
-  latestResponses_(form).forEach(({ r }) => {
-    const ir = r.getResponseForItem(pick);
-    if (!ir) return;
-    (ir.getResponse() || []).forEach(label => {
+  latestResponses_(form, pick).forEach(({ labels }) => {
+    labels.forEach(label => {
       const k = keyOf_(label);
       if (k) counts[k.round][k.lab]++;
     });

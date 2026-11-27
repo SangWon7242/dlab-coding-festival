@@ -137,8 +137,16 @@
     try { pw = sessionStorage.getItem("admin-pw") || ""; } catch { /* 저장 안 됨 */ }
 
     async function load() {
-      const res = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ pw }) });
-      return res.json();
+      const ctl = new AbortController();
+      const stop = setTimeout(() => ctl.abort(), 30000);
+      try {
+        const res = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ pw }), signal: ctl.signal });
+        return await res.json();
+      } catch (e) {
+        throw new Error(e.name === "AbortError" ? "응답이 너무 늦어요. 잠시 뒤에 다시 해 주세요." : "서버에 연결하지 못했어요. 다시 해 주세요.");
+      } finally {
+        clearTimeout(stop);
+      }
     }
 
     function seat(k) {
@@ -190,7 +198,7 @@
         clearInterval(timer);
         timer = setInterval(refresh, 60000);
       } catch (e) {
-        $("msg").textContent = e.message === "Failed to fetch" ? "서버에 연결하지 못했어요. 다시 해 주세요." : e.message;
+        $("msg").textContent = e.message;
         logout(false);
       } finally {
         btn.disabled = false;
