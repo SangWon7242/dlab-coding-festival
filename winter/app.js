@@ -18,11 +18,14 @@ function priceBox(){const m=money();return`<div class="box"><ul>${F.picks.map(k=
 /* 새 학년 안내. "내년"은 1월이 되면 뜻이 바뀌므로 연도를 직접 쓴다. 다음 캠프 때는 NEW_YEAR 만 고친다 */
 const NEW_YEAR="2027년";
 const gradeNotice=()=>`<section class="newgrade" aria-labelledby="ng"><h2 id="ng">학년은 ${NEW_YEAR}<br>새 학년으로 골라 주세요</h2><p><b>3월에 올라가는 학년</b>이에요. 지금 초3이면 초4를 골라 주세요.</p><ul>${[["7세반","초1"],["초3","초4"],["초6","중1"]].map(([a,b])=>`<li><span>${a}</span><i>→</i><b>${b}</b></li>`).join("")}</ul></section>`;
+/* 상담 화면으로 갈 때 광고 표시(?utm_source=…)를 그대로 넘긴다 */
+const consultUrl="consult/"+(new URLSearchParams(location.search).get("utm_source")==="meta"?"?utm_source=meta":"");
+const consultCard=()=>`<a class="consult" href="${consultUrl}"><span><b>어떤 수업이 맞을지 모르겠다면</b>연락처를 남기면 학원에서 알려 드려요</span><em>상담하기</em></a>`;
 function step1(){const list=F.grade?COURSES.filter(c=>fits(c,F.grade)):[];
  return`<h2>어떤 수업을 들을까요?</h2><p class="sub">새 학년을 고르면 맞는 과정만 보여 드려요.</p>
  <fieldset><legend>디랩에 다니고 있나요?</legend><div class="pick two">${[["재원생","네, 재원생이에요"],["신규","처음이에요"]].map(([v,t])=>`<label><input type="radio" name="member" value="${v}" ${F.member===v?"checked":""}>${t}</label>`).join("")}</div></fieldset>
  <fieldset><legend>새 학년 <small>(${NEW_YEAR} 3월 기준)</small></legend><div class="pick">${GRADES.map(g=>`<label><input type="radio" name="grade" value="${g}" ${F.grade===g?"checked":""}>${g}</label>`).join("")}</div></fieldset>
- ${F.grade?`<fieldset><legend>${F.grade} 과정 ${list.length}개</legend>${list.length?`<p class="sub">여러 과정을 함께 고를 수 있어요.</p>`+list.map(card).join(""):`<div class="note">이번 캠프에는 ${F.grade}에 맞는 과정이 없어요.<br>전화로 문의해 주세요. <a href="tel:0314106181">031-410-6181</a></div>`}</fieldset>`:""}`}
+ ${F.grade?`<fieldset><legend>${F.grade} 과정 ${list.length}개</legend>${list.length?`<p class="sub">여러 과정을 함께 고를 수 있어요.</p>`+list.map(card).join(""):`<div class="note">이번 캠프에는 ${F.grade}에 맞는 과정이 없어요.<br><a href="${consultUrl}">상담하기</a>를 남기거나 전화해 주세요. <a href="tel:0314106181">031-410-6181</a></div>`}</fieldset>`:""}`}
 function card(c){return`<article class="course"><header style="background:var(--${c.color})"><span>${c.from}~${c.to}</span><span>반별 정원 ${c.sec[0].cap}명</span></header><div class="in"><div class="row"><h3>${c.name}</h3><span class="price">${c.price}만원</span></div><p>${c.desc}<br>${c.info}${c.extra?`<br><b>${c.extra}</b>`:""}</p>${c.sec.length>1?"<b>한 반만 골라 주세요</b>":""}${c.sec.map(s=>{const st=seat(s.id),on=F.picks.some(k=>k.id===s.id);return`<label class="sec"><input type="checkbox" name="sec" value="${s.id}" ${on?"checked":""}><i></i><span>${s.day}<small>${when(s)}</small></span><em class="tag ${!SEATS?"off":st.open?"":"wait"}">${!SEATS?"확인 중":st.open?`${st.free}자리 남음`:"마감 · 대기 신청"}</em></label>`}).join("")}</div></article>`}
 const adult=()=>F.grade==="성인";
 function step2(){return`<h2>${adult()?"신청하는 분을 알려 주세요":"학생과 보호자를 알려 주세요"}</h2><p class="sub">학원에서 이 연락처로 안내해 드려요.</p>
@@ -38,7 +41,7 @@ function step3(){return`<h2>마지막으로 확인해 주세요</h2><p class="su
 function done(){return`<div class="done"><h2>신청이<br>접수됐어요!</h2><p class="sub">학원에서 확인한 뒤 연락드려요.<br>연락을 받아야 등록이 끝나요.</p><div class="box"><ul>${F.done.map(k=>{const s=sec(k.id);return`<li><span><b style="white-space:normal">${s.c.name}</b><br>${s.day} · ${when(s)}</span><em class="tag ${k.wait?"wait":""}">${k.wait?`대기 ${k.no}번`:"신청 접수"}</em></li>`}).join("")}</ul></div><p>궁금한 점은 전화 주세요. <b><a href="tel:0314106181">031-410-6181</a></b><br>안산시 단원구 고잔동 775-3 로진프라자 203호</p><button class="btn" data-a="again">다른 학생 신청하기</button></div>`}
 function parent(keep){const names=["과정 선택","정보 입력","확인·제출"];
  root.innerHTML=(READY?"":`<div class="demo"><span>준비 중입니다. 아직 신청을 받지 않아요.</span></div>`)+top_("안산캠퍼스")+(F.step===1&&!F.done?`<div class="hero"><div><div><h1>게임만 하는<br>방학은 끝!</h1><p>2027 겨울방학 캠프 신청<br>1/12(화)부터 순차 시작</p></div>${robot()}</div></div>`:"")+
- `<main>${F.done?done():`${F.step===1?gradeNotice():""}<ol class="steps">${names.map((n,i)=>`<li class="${i+1===F.step?"on":i+1<F.step?"ok":""}" ${i+1===F.step?'aria-current="step"':""}>${i+1}. ${n}</li>`).join("")}</ol><div role="alert">${F.err?`<p class="err">${F.err}</p>`:""}</div>${[step1,step2,step3][F.step-1]()}`}</main>`+
+ `<main>${F.done?done():`${F.step===1?consultCard()+gradeNotice():""}<ol class="steps">${names.map((n,i)=>`<li class="${i+1===F.step?"on":i+1<F.step?"ok":""}" ${i+1===F.step?'aria-current="step"':""}>${i+1}. ${n}</li>`).join("")}</ol><div role="alert">${F.err?`<p class="err">${F.err}</p>`:""}</div>${[step1,step2,step3][F.step-1]()}`}</main>`+
  (F.done?"":`<div class="bar"><div>${F.step>1?`<button class="btn" data-a="back" ${BUSY?"disabled":""}>이전</button>`:""}<button class="btn go" data-a="next" ${BUSY?"disabled":""}>${BUSY?"보내는 중…":F.step===3?"신청하기":F.step===1&&F.picks.length?`${F.picks.length}개 과정 · 다음`:"다음"}</button></div></div>`);
  document.title="2027 겨울방학 캠프 신청 | 디랩코딩 안산캠퍼스";if(!keep)scrollTo(0,0)}
 const fail=m=>{F.err=m;parent();};
