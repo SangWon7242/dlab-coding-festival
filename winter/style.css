@@ -66,15 +66,8 @@ details{margin:4px 0 0 38px}summary{cursor:pointer;font-weight:700;padding:6px 0
 .done h2{font-size:42px}
 a{color:inherit}
 /* 관리자 */
-.adm{max-width:1160px;padding-bottom:60px}
+.adm{max-width:1400px;padding-bottom:60px}
 .adm .head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:18px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:14px;margin-bottom:30px}
-.cd{border:var(--line);border-radius:15px;background:#fff;padding:13px 14px;display:flex;flex-direction:column;gap:7px}
-.cd.sel{background:var(--lime);box-shadow:4px 4px 0 var(--ink)}
-.cd>button.nm{all:unset;cursor:pointer;font-weight:900;line-height:1.35}.cd>button.nm:focus-visible{outline:4px solid var(--orange)}
-.cd small{color:var(--gray);font-weight:600;font-size:14px;display:block}
-.cd .n{font:400 31px/1 "Black Han Sans",sans-serif}.cd .n em{font:800 15px "Gothic A1",sans-serif;margin-left:7px}
-.meter{height:11px;border:2px solid var(--ink);border-radius:9px;background:#fff;overflow:hidden}.meter i{display:block;height:100%;background:var(--blue)}.meter.full i{background:var(--orange)}
 .sm{font-size:15px;min-height:42px;padding:5px 12px;border-width:2px}
 .tools{display:grid;grid-template-columns:1fr auto auto;gap:10px;margin-bottom:14px}
 .ap{border:var(--line);border-radius:15px;background:#fff;margin-bottom:11px;padding:13px 15px}
@@ -85,9 +78,8 @@ a{color:inherit}
 .ap details{margin:8px 0 0}.ap textarea{min-height:64px}
 @media(max-width:760px){.ap .l{grid-template-columns:1fr 1fr}.tools{grid-template-columns:1fr 1fr}.tools input,.tools select{grid-column:1/-1}}
 @media(max-width:400px){.sec{flex-wrap:wrap}.sec .tag{margin-left:36px}}
-@media(max-width:600px){.cards{grid-template-columns:1fr 1fr;gap:9px}.cd{padding:10px 11px}.cd .n{font-size:26px}.cd .row{flex-wrap:wrap;gap:6px}.cd .row{margin-top:auto}.demo{padding:6px 12px;gap:0 14px;font-size:13px}}
+@media(max-width:600px){.demo{padding:6px 12px;gap:0 14px;font-size:13px}}
 .box li .tag{align-self:center;flex:none}
-#app:has(.adm) .top>div{max-width:1160px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .btn:disabled{opacity:.55;cursor:default}
 .gate{max-width:420px;margin:40px auto;padding:0 18px}
@@ -95,3 +87,33 @@ a{color:inherit}
 [hidden]{display:none!important}
 /* 선택 칸 화살표: 오른쪽 테두리에서 16px 띄운다 (브라우저 기본 화살표는 끝에 붙어서 쓰지 않음) */
 .adm select,.ap select{-webkit-appearance:none;appearance:none;padding-left:14px;padding-right:42px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9' fill='none' stroke='%23111' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5'/%3E%3C/svg%3E") no-repeat right 16px center/14px 9px;text-overflow:ellipsis}
+
+/* 새 학년 안내 */
+.newgrade{border:var(--line);border-radius:18px;background:var(--pink);box-shadow:5px 5px 0 var(--ink);padding:18px 18px 20px;margin-bottom:30px}
+.newgrade p{margin:0 0 14px}
+.newgrade ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.newgrade li{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 9px;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:9px 6px;font-weight:700}
+.newgrade li span{white-space:nowrap}.newgrade li i{font-style:normal}.newgrade li b{font-weight:900}
+@media(max-width:480px){.newgrade{padding:16px 14px 18px}.newgrade h2{font-size:clamp(24px,7.4vw,29px)}.newgrade li span{flex-basis:100%;text-align:center}}
+legend small{font-size:15px;font-weight:700;color:var(--gray)}
+/* 관리자: 한눈에 보는 명단 */
+body:has(.adm) .top>div{max-width:1400px}
+.sum2{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.sum2 span{border:var(--line);border-radius:12px;background:#fff;padding:5px 13px;font-weight:700}.sum2 b{font-weight:900;color:var(--red);font-size:20px}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.cell{border:var(--line);border-radius:15px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.cell.sel{box-shadow:5px 5px 0 var(--orange)}
+.cell .nm{border:0;border-bottom:var(--line);text-align:left;padding:9px 13px;line-height:1.35}
+.cell .nm b{display:block;font-weight:900;font-size:18px}.cell .nm small{font-size:14px;font-weight:700}
+.cell .nm:focus-visible,.seat:focus-visible{outline-offset:-4px}
+.cnt{display:flex;align-items:center;gap:8px;padding:9px 12px 0;font-weight:700;white-space:nowrap}
+.cnt>b{font:400 30px/1 "Black Han Sans",sans-serif;margin-right:-6px}.cnt .tag{margin-left:auto}.cnt .btn{min-height:38px;padding:3px 10px;font-size:14px}
+.seats{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:10px 12px 12px}
+.seat{min-height:62px;border:2px solid var(--ink);border-radius:10px;padding:6px 9px;text-align:left;background:#fff;line-height:1.35;font-size:15px;font-weight:700;min-width:0}
+.seat b{font-size:17px;font-weight:900}.seat small{display:block;font-size:13px;font-weight:600}
+.s1{background:#D5EAFF}.s2{background:var(--lime)}.sw{background:var(--yellow)}
+.seat.none{border:2px dashed #c9c6b4;color:#77746a;display:grid;place-items:center;font-size:14px}
+.legend2{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 34px;font-size:15px;font-weight:600;color:var(--gray)}
+.legend2 i{display:inline-block;width:15px;height:15px;margin-right:6px;vertical-align:-2px;border:2px solid var(--ink);border-radius:4px}.legend2 i.s0{background:#fff}
+.ap.hit{box-shadow:5px 5px 0 var(--orange)}
+@media print{@page{size:A4 landscape;margin:8mm}body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.top,.cnt .btn,.adm .head button,.legend2 span:last-of-type,.legend2~*{display:none!important}.adm{padding:0;max-width:none;zoom:.84}.board{grid-template-columns:repeat(4,1fr);gap:8px}.cell{break-inside:avoid}.legend2{margin-bottom:0}.seat{min-height:46px;font-size:12px;padding:4px 6px}.seat b{font-size:14px}.seat small{font-size:10px}.cell .nm b{font-size:14px}.cell .nm small{font-size:11px}.seats{gap:4px;padding:6px 8px 8px}}

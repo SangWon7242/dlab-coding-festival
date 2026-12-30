@@ -3,7 +3,7 @@
 const $ = s => document.querySelector(s), root = $("#app"), gate = $("#gate");
 const STATUS = ["신규 접수", "연락 완료", "등록 확정", "취소"];
 const ERR = { wrong: "비밀번호가 맞지 않아요.", locked: "여러 번 틀려서 10분 동안 잠겼어요.", "not-set": "시트 쪽에 관리자 비밀번호(ADMIN_PW, 8자 이상)가 아직 없어요.", busy: "다른 작업이 진행 중이에요. 잠시 뒤에 다시 해 주세요." };
-let pw = "", DATA = null, A = { sec: "", q: "", status: "", msg: "" }, busy = false, timer = 0;
+let pw = "", DATA = null, READ = 0, A = { sec: "", q: "", status: "", msg: "" }, busy = false, timer = 0;
 const live = r => r.status !== "취소";
 const stamp = t => new Date(t).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
 const seatOf = id => DATA.seats.find(s => s.id === id);
@@ -13,6 +13,7 @@ async function ask(op) {
   let r;
   try { r = await callApi({ action: "admin", pw, ...op }); } catch { throw new Error("서버에 연결하지 못했어요. 새로 고침을 눌러 확인해 주세요."); }
   if (!r.ok) { const e = new Error(ERR[r.error] || "처리하지 못했어요. 새로 고침을 눌러 주세요."); e.out = ["wrong", "locked", "not-set"].includes(r.error); throw e; }
+  READ = Date.now();
   return r;
 }
 async function run(op, say) {
@@ -34,19 +35,35 @@ function list() {
   if (!l.length) return `<div class="note">해당하는 신청이 없어요.</div>`;
   return l.map(r => {
     const s = sec(r.sec), st = seatOf(r.sec), first = r.wait && live(r) && DATA.rows.find(x => x.sec === r.sec && x.wait && live(x)) === r;
-    return `<article class="ap ${live(r) ? "" : "cancel"}" data-req="${esc(r.req)}" data-sec="${r.sec}"><div class="l"><div><b>${esc(r.student)}</b><small>${esc(r.grade)} · ${esc(r.member)}</small></div><div><b style="font-size:16px">${s.c.name}</b><small>${s.day} · ${stamp(r.at)} 신청</small></div><div>끝번호 ${esc(r.tail)}<small>${esc(r.guardian)}</small></div><select data-a="status" aria-label="${esc(r.student)} 상태">${STATUS.map(v => `<option ${r.status === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+    return `<article class="ap ${live(r) ? "" : "cancel"}" data-req="${esc(r.req)}" data-sec="${r.sec}"><div class="l"><div><b>${esc(r.student)}</b><small>${[r.grade, r.member, byPhone(r) && "전화 신청"].filter(Boolean).map(esc).join(" · ")}</small></div><div><b style="font-size:16px">${s.c.name}</b><small>${s.day} · ${stamp(r.at)} 신청</small></div><div>${r.tail ? `끝번호 ${esc(r.tail)}` : "연락처 없음"}<small>${esc(r.guardian)}</small></div><select data-a="status" aria-label="${esc(r.student)} 상태">${STATUS.map(v => `<option ${r.status === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
     ${r.wait && live(r) ? `<p style="margin:9px 0 0"><em class="tag wait">대기</em> ${first && st.free && !st.closed ? `<button class="btn sm" data-a="seat">빈자리 주기</button>` : ""}</p>` : ""}
     <details ${r.note || r.memo ? "open" : ""}><summary>메모</summary>${r.memo ? `<p>남긴 말: ${esc(r.memo)}</p>` : ""}<textarea aria-label="${esc(r.student)} 통화 메모" placeholder="통화 내용을 적어 두세요">${esc(r.note)}</textarea><button class="btn sm" data-a="note">메모 저장</button></details></article>`;
   }).join("");
 }
+/* ---------- 한눈에 보는 명단 (메이커 데이 예약표처럼 반마다 이름과 빈자리) ---------- */
+const byPhone = r => r.req.startsWith("tel-");   // 전화·구두로 받아 학원에서 직접 넣은 신청
+const kid = r => r.student.replace(/\s/g, "") + "|" + r.tail;
+function sums() {
+  const act = DATA.rows.filter(live), cap = DATA.seats.reduce((a, s) => a + s.cap, 0), used = DATA.seats.reduce((a, s) => a + s.taken, 0);
+  return `<span>연락할 새 신청 <b>${act.filter(r => r.status === STATUS[0]).length}</b>건</span><span>학생 <b>${new Set(act.map(kid)).size}</b>명</span><span>찬 자리 <b>${used}</b> / ${cap}</span><span>남은 자리 <b>${DATA.seats.reduce((a, s) => a + s.free, 0)}</b></span><span>대기 <b>${act.filter(r => r.wait).length}</b>명</span><span>마감 <b>${DATA.seats.filter(s => !s.open).length}</b>반</span>`;
+}
+function person(r, no) {
+  const more = [...new Set(DATA.rows.filter(x => live(x) && x.sec !== r.sec && kid(x) === kid(r)).map(x => sec(x.sec).c.name))];
+  return `<button class="seat ${r.wait ? "sw" : "s" + Math.max(0, STATUS.indexOf(r.status))}" data-a="go" data-req="${esc(r.req)}" data-sec="${r.sec}"><span><b>${esc(r.student)}</b> ${esc(r.grade)}</span><small>${r.wait ? `대기 ${no}번` : esc(r.status)}${byPhone(r) ? " · 전화 신청" : ""}</small>${more.length ? `<small>+ ${more.join(", ")}</small>` : ""}</button>`;
+}
+function cell(s) {
+  const st = seatOf(s.id), mine = DATA.rows.filter(r => r.sec === s.id && live(r)), sit = mine.filter(r => !r.wait), wait = mine.filter(r => r.wait);
+  return `<section class="cell ${A.sec === s.id ? "sel" : ""}"><button class="nm" data-a="sec" data-v="${s.id}" aria-pressed="${A.sec === s.id}" style="background:var(--${s.c.color})"><b>${s.c.name}</b><small>${s.day} · ${when(s)}</small></button>
+  <div class="cnt"><b>${st.taken}</b>/${st.cap}명<em class="tag ${st.open ? "" : st.closed ? "off" : "wait"}">${st.open ? `${st.free}자리 남음` : st.closed ? "직접 닫음" : st.free ? "대기자 우선" : "마감"}</em><button class="btn sm" data-a="toggle" data-v="${s.id}" aria-label="${s.c.name} ${s.day} ${st.closed ? "다시 열기" : "닫기"}">${st.closed ? "다시 열기" : "닫기"}</button></div>
+  <div class="seats">${sit.map(r => person(r)).join("")}${'<div class="seat none">빈자리</div>'.repeat(Math.max(0, st.cap - sit.length))}${wait.map((r, i) => person(r, i + 1)).join("")}</div></section>`;
+}
 function draw() {
-  const act = DATA.rows.filter(live), cur = A.sec && sec(A.sec);
+  const cur = A.sec && sec(A.sec);
   const link = /^https:\/\/docs\.google\.com\//.test(DATA.sheetUrl) ? DATA.sheetUrl : "";
-  root.innerHTML = `<main class="adm"><div class="head"><div><h2>캠프 신청 현황</h2><p class="sub" style="margin:0">전체 ${act.length}건 · 새 신청 ${act.filter(r => r.status === STATUS[0]).length}건 · 대기 ${act.filter(r => r.wait).length}건</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="reload">새로 고침</button><button class="btn sm" data-a="out">나가기</button></div></div>
-  <div class="cards">${SECS.map(s => {
-    const st = seatOf(s.id);
-    return `<section class="cd ${A.sec === s.id ? "sel" : ""}"><button class="nm" data-a="sec" data-v="${s.id}" aria-pressed="${A.sec === s.id}">${s.c.name}<small>${s.day} · ${when(s)}</small></button><div class="n">${st.taken}/${st.cap}명<em>${st.wait ? `대기 ${st.wait}명` : ""}</em></div><div class="meter ${st.free ? "" : "full"}"><i style="width:${Math.min(100, st.taken / st.cap * 100)}%"></i></div><div class="row" style="align-items:center"><em class="tag ${st.open ? "" : st.closed ? "off" : "wait"}">${st.open ? "모집 중" : st.closed ? "직접 닫음" : st.free ? "대기자 우선" : "자동 마감"}</em><button class="btn sm" data-a="toggle" data-v="${s.id}">${st.closed ? "다시 열기" : "닫기"}</button></div></section>`;
-  }).join("")}</div>
+  root.innerHTML = `<main class="adm"><div class="head"><div><h2>캠프 신청 현황</h2><p class="sub" style="margin:0">${new Date(READ).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" })} 기준 · 1분마다 새로 읽어요</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="reload">새로 고침</button><button class="btn sm" data-a="print">인쇄</button><button class="btn sm" data-a="out">나가기</button></div></div>
+  <div class="sum2">${sums()}</div>
+  <div class="board">${SECS.map(cell).join("")}</div>
+  <div class="legend2"><span><i class="s0"></i>신규 접수</span><span><i class="s1"></i>연락 완료</span><span><i class="s2"></i>등록 확정</span><span><i class="sw"></i>대기</span><span>이름을 누르면 아래에서 상태와 메모를 고칠 수 있어요.</span></div>
   <h2 style="font-size:25px;margin-bottom:8px">${cur ? `${cur.c.name} ${cur.day}` : "전체 신청자"} ${cur ? `<button class="btn sm" data-a="sec" data-v="">전체 보기</button>` : ""}</h2>
   <p class="sub">전체 연락처와 엑셀 파일은 ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">구글 시트</a>` : "구글 시트"}에서 볼 수 있어요.</p>
   <div class="tools" style="grid-template-columns:1fr auto"><input id="q" type="search" aria-label="신청자 찾기" placeholder="이름이나 끝번호로 찾기" value="${esc(A.q)}"><select id="st" aria-label="상태로 보기"><option value="">모든 상태</option>${[...STATUS, "대기만"].map(v => `<option ${A.status === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
@@ -62,6 +79,12 @@ root.addEventListener("click", e => {
   const b = e.target.closest("button[data-a]"); if (!b) return;
   const a = b.dataset.a, v = b.dataset.v, ap = b.closest(".ap"), id = ap && { req: ap.dataset.req, sec: ap.dataset.sec };
   if (a === "reload") run({}, "새로 읽었어요."); else if (a === "out") out();
+  else if (a === "print") print();
+  else if (a === "go") {
+    A.sec = b.dataset.sec; A.q = A.status = ""; draw();
+    const t = [...root.querySelectorAll(".ap")].find(x => x.dataset.req === b.dataset.req && x.dataset.sec === b.dataset.sec);
+    if (t) { t.classList.add("hit"); t.scrollIntoView({ block: "center" }); t.querySelector("select").focus({ preventScroll: true }); }
+  }
   else if (a === "sec") { A.sec = A.sec === v ? "" : v; draw(); }
   else if (a === "toggle") run({ op: "toggle", sec: v, closed: !seatOf(v).closed });
   else if (a === "seat") run({ op: "seat", ...id });
