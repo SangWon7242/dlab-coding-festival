@@ -101,6 +101,7 @@ a[href^="tel:"]{white-space:nowrap}
 .consult{display:flex;align-items:center;justify-content:space-between;gap:12px;border:var(--line);border-radius:18px;background:var(--lime);box-shadow:5px 5px 0 var(--ink);padding:14px 16px;margin-bottom:24px;text-decoration:none;font-weight:600;line-height:1.4}
 .consult b{display:block;font-weight:900;font-size:19px}
 .consult em{flex:none;font-style:normal;font-weight:900;border:var(--line);border-radius:12px;background:var(--orange);padding:9px 13px}
+.consult.blog{background:var(--sky)}.consult.blog em{background:#fff;white-space:nowrap}
 .btn.link{display:grid;place-items:center;text-decoration:none}
 .lab small{font-size:15px;font-weight:700;color:var(--gray)}
 fieldset>.err,.field>.err,.box>.err{font-size:16px}

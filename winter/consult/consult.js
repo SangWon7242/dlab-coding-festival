@@ -6,6 +6,9 @@ const tel = v => { const d = v.replace(/\D/g, "").slice(0, 11); return d.length 
 const FROM = /^(meta|facebook|instagram|fb|ig)$/i.test(new URLSearchParams(location.search).get("utm_source") || "") ? "meta" : "home";
 const TIMES = ["오전", "오후", "저녁", "문자로 주세요"], UNSURE = "unsure";
 const CALL = `<a href="tel:0314106181">031-410-6181</a>`, ADDR = "안산시 단원구 고잔동 775-3 로진프라자 203호";
+/* 블로그 글을 바꾸려면 아래 주소만 고친다. 새 창으로 열어서 상담 화면이 그대로 남는다 */
+const BLOG = "https://blog.naver.com/dlabansan/224503217778";
+const blog = () => `<a class="consult blog" href="${BLOG}" target="_blank" rel="noopener"><span><b>디랩이 궁금하다면</b>블로그 글도 읽어 보세요</span><em>블로그 보기</em></a>`;
 const blank = () => ({ come: "", grade: "", want: [], student: "", phone: "", time: "", memo: "", website: "", agree: false, err: "", at: "", done: false, key: "", req: "" });
 let F = blank(), BUSY = false;
 const adult = () => F.grade === "성인";
@@ -31,13 +34,13 @@ function form() {
   <details><summary>내용 보기</summary><dl><dt>모으는 정보</dt><dd>${adult() ? "이름, 연락처" : "아이 이름·새 학년, 보호자 연락처"}, 관심 수업, 연락받기 좋은 때, 궁금한 점, 들어온 경로(광고 또는 홈페이지)</dd><dt>쓰는 곳</dt><dd>상담 연락, 수업 안내</dd><dt>보관하는 곳</dt><dd>학원이 관리하는 구글 시트 (학원 담당자만 볼 수 있어요)</dd><dt>보관 기간</dt><dd>${esc(CAMP_CONFIG.retention) || "[준비 중]"}</dd><dt>동의하지 않을 권리</dt><dd>동의하지 않을 수 있지만, 그 경우 온라인 상담 신청이 어려워요.</dd></dl></details></div>`}
   ${F.come === "no" ? "" : `<p class="sub">수업을 이미 정하셨나요?<br><a href="../"><b>남은 자리 보고 바로 신청하기</b></a></p>`}`;
 }
-const done = () => `<div class="done"><h2>상담 신청이<br>접수됐어요!</h2><p class="sub">확인한 뒤 남겨 주신 번호로 연락드려요.</p><div class="note">상담만으로는 자리가 잡히지 않아요.<br>수업을 정하셨다면 바로 신청해 주세요.</div><a class="btn go link" href="../">남은 자리 보고 신청하기</a><p style="margin-top:24px">급하시면 전화 주세요. <b>${CALL}</b><br>${ADDR}</p></div>`;
+const done = () => `<div class="done"><h2>상담 신청이<br>접수됐어요!</h2><p class="sub">확인한 뒤 남겨 주신 번호로 연락드려요.</p><div class="note">상담만으로는 자리가 잡히지 않아요.<br>수업을 정하셨다면 바로 신청해 주세요.</div><a class="btn go link" href="../">남은 자리 보고 신청하기</a><div style="margin-top:24px">${blog()}</div><p>급하시면 전화 주세요. <b>${CALL}</b><br>${ADDR}</p></div>`;
 
 function draw(keep) {
   root.innerHTML = (READY ? "" : `<div class="demo"><span>준비 중입니다. 아직 상담을 받지 않아요.</span></div>`) +
     `<div class="top"><div><a href="../" aria-label="캠프 신청 화면으로"><img src="../logo.png" alt="디랩코딩 안산캠퍼스"></a><span>안산캠퍼스</span></div></div>` +
     (F.done ? "" : `<div class="hero"><div><div><h1>우리 아이<br>무슨 수업?</h1><p>안산 고잔동 · 2027 겨울방학 캠프<br>7세부터 성인까지, 6개 과정</p></div></div></div>`) +
-    `<main>${F.done ? done() : form()}</main>` +
+    `<main>${F.done ? done() : blog() + form()}</main>` +
     (F.done || F.come === "no" ? "" : `<div class="bar"><div><button class="btn go" ${BUSY ? "disabled" : ""}>${BUSY ? "보내는 중…" : "상담 신청하기"}</button></div></div>`);
   if (F.err) {
     const p = Object.assign(document.createElement("p"), { className: "err", textContent: F.err }), at = F.at && $(F.at), wrap = at?.closest("fieldset,.field,.box");
